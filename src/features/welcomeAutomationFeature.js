@@ -2,6 +2,7 @@
 
 const { PermissionsBitField } = require('discord.js');
 const settingsRepo = require('../dashboard/SettingsRepository');
+const { resolveJoinInvite, describeJoinInvite } = require('./inviteTracker');
 
 const WELCOME_FEATURE_ID = 'welcomeautomation';
 const ROLE_MENTION_REPLACEMENT = 'your base access role';
@@ -72,6 +73,7 @@ function getWelcomeAutomationSettings(guildId) {
     grantRoleId: normalizeId(extra.grantRoleId),
     roleMenuChannelId: normalizeId(extra.roleMenuChannelId),
     autoWelcomeEnabled: normalizeBoolean(extra.autoWelcomeEnabled, true),
+    showInviter: normalizeBoolean(extra.showInviter, true),
     templates: normalizeTemplateList(extra.templates),
   };
 }
@@ -141,10 +143,12 @@ function buildWelcomeMessage({
   baseRoleId,
   mode,
   templates,
+  inviteLine = '',
 }) {
   const template = pickTemplate(templates);
   if (mode === 'join') {
-    return ensureJoinWelcomeRequirements(formatWelcomeMessage(template, userMention, null), userMention, introduceChannelId);
+    const base = formatWelcomeMessage(template, userMention, null);
+    return ensureJoinWelcomeRequirements(inviteLine ? `${base} ${inviteLine}` : base, userMention, introduceChannelId);
   }
   return ensureRoleGrantWelcomeRequirements(
     formatWelcomeMessage(template, userMention, roleMenuChannelId),
@@ -204,6 +208,9 @@ async function handleWelcomeAutomationMemberJoin(member) {
   const config = getWelcomeAutomationSettings(member.guild.id);
   if (!config.enabled || !config.autoWelcomeEnabled || !config.triggerChannelId) return;
 
+  // Read the invites first: another join could move the counts while we wait.
+  const invite = config.showInviter ? await resolveJoinInvite(member.guild).catch(() => null) : null;
+
   const channel = await member.guild.channels.fetch(config.triggerChannelId).catch(() => null);
   if (!channel || !channel.isTextBased()) return;
 
@@ -213,9 +220,11 @@ async function handleWelcomeAutomationMemberJoin(member) {
     roleMenuChannelId: config.roleMenuChannelId,
     mode: 'join',
     templates: config.templates,
+    inviteLine: describeJoinInvite(invite),
   });
 
-  await channel.send(welcome).catch(() => {});
+  // Ping the new member only, not whoever made the invite.
+  await channel.send({ content: welcome, allowedMentions: { users: [member.id] } }).catch(() => {});
 }
 
 module.exports = {

@@ -1,5 +1,6 @@
 const { PermissionFlagsBits } = require('discord.js');
 const { restoreGames } = require('../db/restore');
+const { primeAllGuilds } = require('../features/inviteTracker');
 
 module.exports = {
   name: 'clientReady',
@@ -20,7 +21,8 @@ module.exports = {
       PermissionFlagsBits.CreatePrivateThreads |
       PermissionFlagsBits.SendMessagesInThreads |
       PermissionFlagsBits.ManageThreads |
-      PermissionFlagsBits.ManageRoles;
+      PermissionFlagsBits.ManageRoles |
+      PermissionFlagsBits.ManageGuild; // Read invites, to say whose invite a new member used
 
     const inviteUrl =
       `https://discord.com/api/oauth2/authorize` +
@@ -36,6 +38,11 @@ module.exports = {
     } catch (err) {
       console.error('[Restore] Error during game restore:', err);
     }
+
+    // ── Invite tracking (for "joined through X's invite" in welcomes) ───────
+    primeAllGuilds(client).catch((err) => {
+      console.error('[InviteTracker] Failed to read invites:', err);
+    });
 
     // ── Birthday announcements ──────────────────────────────────────────────
     try {
