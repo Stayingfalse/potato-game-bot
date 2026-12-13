@@ -1104,6 +1104,13 @@
           <div class="wizard-hint">Sends a welcome in the introduce-yourself channel without requiring an admin trigger message.</div>
         </div>
         <div class="wizard-field">
+          <label class="toggle-label">
+            <input id="wizard-${feat.id}-show-inviter" type="checkbox" ${currentExtra.showInviter !== false ? 'checked' : ''} />
+            Say whose invite link they used
+          </label>
+          <div class="wizard-hint">Adds e.g. "They came in through @Sam's invite link, the 3rd person to join that way." Needs the bot to have the Manage Server permission.</div>
+        </div>
+        <div class="wizard-field">
           <label for="wizard-${feat.id}-templates">Welcome message templates (optional, one per line, use %s for mention)</label>
           <textarea id="wizard-${feat.id}-templates" placeholder="%s, welcome to the server!">${escHtml(templates)}</textarea>
           <div class="wizard-hint">If empty, built-in game-themed messages are used.</div>
@@ -1117,6 +1124,7 @@
           const grantRoleId = root.querySelector(`#wizard-${feat.id}-grant-role`)?.value?.trim() || null;
           const roleMenuChannelId = root.querySelector(`#wizard-${feat.id}-roles-channel`)?.value?.trim() || null;
           const autoWelcomeEnabled = !!root.querySelector(`#wizard-${feat.id}-auto-welcome-enabled`)?.checked;
+          const showInviter = !!root.querySelector(`#wizard-${feat.id}-show-inviter`)?.checked;
           const rawTemplates = root.querySelector(`#wizard-${feat.id}-templates`)?.value || '';
           const templates = rawTemplates.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 30);
 
@@ -1135,6 +1143,7 @@
               grantRoleId,
               roleMenuChannelId,
               autoWelcomeEnabled,
+              showInviter,
               templates,
             },
           };

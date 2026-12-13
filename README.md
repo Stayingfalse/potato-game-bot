@@ -152,6 +152,7 @@ The results screens of Werewords, Wavelength, Hues & Clues and Articulate also h
    - Create Public Threads
    - Send Messages in Threads
    - Manage Threads
+   - Manage Server (optional: lets welcome messages say whose invite link a new member used)
 3. **Start playing!** Use `/werewords start`, `/wavelength start`, `/nmj start`, `/huesclues start` or `/articulate start` in any channel to begin
 4. **New to a game?** Use `/help` for the list of games and commands, `/help game:<name>` for a game's rules, or press **📖 How to play** in any game lobby
 
